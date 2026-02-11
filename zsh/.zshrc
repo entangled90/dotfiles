@@ -1,6 +1,17 @@
 # If you come from bash you might have to change your $PATH.
 # export PATH=$HOME/bin:$HOME/.local/bin:/usr/local/bin:$PATH
 
+# Add custom completions directory if it exists
+if [[ -d "${HOME}/.local/share/zsh/completions" ]]; then
+    fpath=(${HOME}/.local/share/zsh/completions $fpath)
+fi
+
+export EDITOR="nvim"
+export SYSTEMD_EDITOR="$EDITOR"
+export FCEDIT="$EDITOR"
+export VISUAL="$EDITOR"
+export SUDO_EDITOR="$EDITOR"
+
 # Path to your Oh My Zsh installation.
 export ZSH="$HOME/.oh-my-zsh"
 
@@ -180,3 +191,4 @@ then
 fi 
 #
 [ -f "$HOME/.kubectl_aliases" ] && source ~/.kubectl_aliases
+export DOCKER_HOST=unix:///run/user/1000/podman/podman.sock
