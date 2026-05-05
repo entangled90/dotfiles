@@ -153,7 +153,7 @@ alias nvim-bare="nvim --noplugin"
 # alias zshconfig="mate ~/.zshrc"
 # alias ohmyzsh="mate ~/.oh-my-zsh"
 export JAVA_HOME=$(readlink -f /usr/bin/java | sed "s:/bin/java::")
-alias vim="nvim"
+
 alias hist=" history |  fzf " #--bind 'enter:become({+2})'"
 alias lg="lazygit"
 
@@ -167,10 +167,10 @@ then
   source ~/.zsh_custom
 fi
 # coursier stuff
-COURSIER_FOLDER="$HOME/.local/share/coursier"
-if [ -f COURSIER_FOLDER ]; then
-  export PATH="$PATH:$HOME/.local/share/coursier/bin"
-fi
+COURSIER_FOLDER="$HOME/.local/share/coursier/bin"
+if [ -e "$COURSIER_FOLDER" ]; then 
+  export PATH="$PATH:$COURSIER_FOLDER"
+fi 
 export PATH=$HOME/.local/bin:$PATH
 export PATH=~/.npm-global/bin:$PATH
 
