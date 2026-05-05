@@ -192,3 +192,7 @@ fi
 #
 [ -f "$HOME/.kubectl_aliases" ] && source ~/.kubectl_aliases
 export DOCKER_HOST=unix:///run/user/1000/podman/podman.sock
+alias docker-compose="docker compose"
+command -v workmux >/dev/null 2>&1 && alias wm='workmux' && eval "$(workmux completions zsh)"
+eval "$(mise activate zsh)"
+
