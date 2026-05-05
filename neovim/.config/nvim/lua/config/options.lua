@@ -1,3 +1,32 @@
--- Options are automatically loaded before lazy.nvim startup
--- Default options that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/options.lua
--- Add any additional options here
+vim.g.mapleader = " "
+vim.g.maplocalleader = "\\"
+
+local o = vim.opt
+
+o.number = true
+o.relativenumber = true
+o.cursorline = true
+o.signcolumn = "yes"
+o.termguicolors = true
+
+o.expandtab = true
+o.shiftwidth = 2
+o.tabstop = 2
+o.smartindent = true
+
+o.ignorecase = true
+o.smartcase = true
+
+o.splitbelow = true
+o.splitright = true
+
+o.updatetime = 250
+o.timeoutlen = 300
+
+o.scrolloff = 8
+o.wrap = false
+
+o.undofile = true
+o.clipboard = "unnamedplus"
+
+vim.cmd.colorscheme("habamax")
