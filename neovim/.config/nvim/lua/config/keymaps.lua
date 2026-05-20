@@ -1,5 +1,58 @@
 local map = vim.keymap.set
 
+local function get_visual_selection()
+  local start_pos = vim.fn.getpos("'<")
+  local end_pos = vim.fn.getpos("'>")
+  local lines = vim.api.nvim_buf_get_text(
+    0,
+    start_pos[2] - 1,
+    start_pos[3] - 1,
+    end_pos[2] - 1,
+    end_pos[3],
+    {}
+  )
+
+  return vim.trim(table.concat(lines, "\n"))
+end
+
+local function parse_unix_timestamp(value)
+  local text = vim.trim(value or "")
+  local raw = text:match("[-+]?%d+")
+
+  if not raw then return nil, "No unix timestamp found" end
+
+  local timestamp = tonumber(raw)
+  if not timestamp then return nil, string.format("Invalid unix timestamp: %s", text) end
+
+  local digits = raw:gsub("^[-+]", "")
+  local scale = #digits > 10 and 1000 or 1
+
+  return timestamp / scale, raw, scale == 1000
+end
+
+local function echo_unix_datetime(value)
+  local seconds, raw, is_millis_or_err = parse_unix_timestamp(value)
+  if not seconds then
+    vim.api.nvim_echo({ { is_millis_or_err, "ErrorMsg" } }, false, {})
+    return
+  end
+
+  local local_dt = os.date("%Y-%m-%d %H:%M:%S %Z", seconds)
+  local utc_dt = os.date("!%Y-%m-%d %H:%M:%S UTC", seconds)
+  local unit = is_millis_or_err and "ms" or "s"
+
+  vim.api.nvim_echo({ { string.format("%s (%s) -> %s | %s", raw, unit, local_dt, utc_dt) } }, false, {})
+end
+
+vim.api.nvim_create_user_command("UnixDateTime", function(opts)
+  local value = opts.args ~= "" and opts.args or vim.fn.getreg("0")
+  if value == "" then value = vim.fn.getreg('"') end
+  echo_unix_datetime(value)
+end, {
+  nargs = "?",
+  desc = "Convert a unix timestamp to a datetime",
+})
+
 -- personal
 map("i", "jj", "<Esc>")
 map("n", ";;", "$a;<Esc>")
@@ -63,6 +116,12 @@ map("x", ">", ">gv")
 
 -- files
 map("n", "<leader>fn", "<cmd>enew<cr>", { desc = "New File" })
+
+-- utilities
+map("n", "<leader>ut", "<cmd>UnixDateTime<cr>", { desc = "Yank Timestamp -> Datetime" })
+map("x", "<leader>ut", function()
+  echo_unix_datetime(get_visual_selection())
+end, { desc = "Selection Timestamp -> Datetime" })
 
 -- lazy
 map("n", "<leader>l", "<cmd>Lazy<cr>", { desc = "Lazy" })
