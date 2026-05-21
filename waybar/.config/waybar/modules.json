@@ -133,13 +133,6 @@
         "tooltip": false
     },
 
-    // ChatGPT Launcher
-    "custom/chatgpt": {
-        "format": "",
-        "on-click": "chromium --app=https://chat.openai.com",
-        "tooltip": false
-    },
-
     // Rofi Application Launcher
     "custom/appmenu": {
         "format": "Apps",
