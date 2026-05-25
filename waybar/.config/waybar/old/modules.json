@@ -1,28 +1,23 @@
-//  __  __           _       _            
-// |  \/  | ___   __| |_   _| | ___  ___  
-// | |\/| |/ _ \ / _` | | | | |/ _ \/ __| 
-// | |  | | (_) | (_| | |_| | |  __/\__ \ 
-// |_|  |_|\___/ \__,_|\__,_|_|\___||___/ 
-//                                        
-//  
-// by Stephan Raabe (2023) 
-// ----------------------------------------------------- 
+//  __  __           _       _
+// |  \/  | ___   __| |_   _| | ___  ___
+// | |\/| |/ _ \ / _` | | | | |/ _ \/ __|
+// | |  | | (_) | (_| | |_| | |  __/\__ \
+// |_|  |_|\___/ \__,_|\__,_|_|\___||___/
+//
+//
+// by Stephan Raabe (2023)
+// -----------------------------------------------------
 //
 {
     // Workspaces
-    "hyprland/workspaces" : {
+    "sway/workspaces" : {
         "on-click": "activate",
-        "active-only": false,
-        "all-outputs": true,
         "format": "{}",
         "format-icons": {
-			"urgent": "",
-			"active": "",
-			"default": ""
-        },
-        "persistent-workspaces": {
-             "*": 5
-        }       
+			"urgent": "!",
+			"active": "●",
+			"default": "○"
+        }
     },
 
     // Taskbar
@@ -44,21 +39,10 @@
         }
     },
 
-    // Hyprland Window
-    "hyprland/window": {
-        "rewrite": {
-            "(.*) - Brave": "$1",
-            "(.*) - Chromium": "$1",
-            "(.*) - Brave Search": "$1",
-            "(.*) - Outlook": "$1",
-            "(.*) Microsoft Teams": "$1"
-        },
-        "separate-outputs": true
-    },
 
     // Cliphist
     "custom/cliphist": {
-        "format": "",
+        "format": "",
         "on-click": "sleep 0.1 && ~/dotfiles/scripts/cliphist.sh",
         "on-click-right": "sleep 0.1 && ~/dotfiles/scripts/cliphist.sh d",
         "on-click-middle": "sleep 0.1 && ~/dotfiles/scripts/cliphist.sh w",
@@ -67,10 +51,10 @@
 
     // Updates Count
     "custom/updates": {
-        "format": "  {}",
+        "format": "  {}",
         "tooltip-format": "{}",
         "escape": true,
-        "return-type": "json",       
+        "return-type": "json",
         "exec": "~/dotfiles/scripts/updates.sh",
         "restart-interval": 60,
         "on-click": "kitty -e ~/dotfiles/scripts/installupdates.sh",
@@ -82,49 +66,34 @@
         "format": "THEME STARTER",
         "tooltip": false
     },
-    
-    // Wallpaper
-    "custom/wallpaper": {
-        "format": "",
-        "on-click": "~/dotfiles/hypr/scripts/wallpaper.sh select",
-        "on-click-right": "~/dotfiles/hypr/scripts/wallpaper.sh",
-        "tooltip": false
-    },
 
     // Waybar Themes
     "custom/waybarthemes": {
-        "format": "",
+        "format": "",
         "on-click": "~/dotfiles/waybar/themeswitcher.sh",
         "tooltip": false
     },
-    
+
     // Settings
     "custom/settings": {
-        "format": "",
-        "on-click": "kitty --class dotfiles-floating -e ~/dotfiles/hypr/settings/settings.sh",
+        "format": "",
+        "on-click": "niri-settings",
         "tooltip": false
     },
 
     // Keybindings
     "custom/keybindings": {
-        "format": "",
-        "on-click": "~/dotfiles/hypr/scripts/keybindings.sh",
-        "tooltip": false
-    },
-
-    // Filemanager Launcher
-    "custom/filemanager": {
-        "format": "",
-        "on-click": "thunar",
+        "format": "",
+        "on-click": "kitty -e $EDITOR ~/.config/niri/config.kdl",
         "tooltip": false
     },
 
     // Browser Launcher
     "custom/browser": {
-        "format": "",
+        "format": "",
         "on-click": "firefox",
         "tooltip": false
-    },    
+    },
 
     // ML4W Welcome App
     "custom/ml4w-welcome": {
@@ -133,18 +102,18 @@
         "tooltip": false
     },
 
-    // Rofi Application Launcher
+    // Application Launcher
     "custom/appmenu": {
         "format": "Apps",
-        "on-click": "rofi -show drun -replace",
-        "on-click-right": "~/dotfiles/hypr/scripts/keybindings.sh",
+        "on-click": "niri-settings",
+        "on-click-right": "kitty -e $EDITOR ~/.config/niri/config.kdl",
         "tooltip": false
     },
-    
+
     // Power Menu
     "custom/exit": {
-        "format": "",
-        "on-click": "wlogout",
+        "format": "",
+        "on-click": "systemctl poweroff",
         "tooltip": false
     },
 
@@ -154,8 +123,8 @@
         "capslock": true,
         "format": "{name} {icon}",
         "format-icons": {
-            "locked": "",
-            "unlocked": ""
+            "locked": "",
+            "unlocked": ""
         }
     },
 
@@ -174,7 +143,7 @@
 
     // System
     "custom/system": {
-        "format": "",
+        "format": "",
         "tooltip": false
     },
 
@@ -196,11 +165,8 @@
         "format": "D {percentage_used}% ",
         "path": "/",
         "on-click": "kitty -e htop"
-    }, 
-
-    "hyprland/language": {
-        "format": "/ K {short}"
     },
+
 
     // Group Hardware
     "group/hardware": {
@@ -209,16 +175,15 @@
             "transition-duration": 300,
             "children-class": "not-memory",
             "transition-left-to-right": false
-        },        
+        },
         "modules": [
             "custom/system",
             "disk",
             "cpu",
-            "memory",
-            "hyprland/language"
+            "memory"
         ]
     },
-    
+
     // Group Settings
     "group/settings": {
         "orientation": "inherit",
@@ -226,11 +191,10 @@
             "transition-duration": 300,
             "children-class": "not-memory",
             "transition-left-to-right": false
-        },        
+        },
         "modules": [
             "custom/settings",
-            "custom/waybarthemes",
-            "custom/wallpaper"
+            "custom/waybarthemes"
         ]
     },
 
@@ -238,7 +202,6 @@
     "group/quicklinks": {
         "orientation": "horizontal",
         "modules": [
-            "custom/filemanager",
             "custom/browser"
          ]
     },
@@ -246,12 +209,12 @@
     // Network
     "network": {
         "format": "{ifname}",
-        "format-wifi": "   {signalStrength}%",
-        "format-ethernet": "🖧 {ipaddr}",
-        "format-disconnected": "Not connected", //An empty format will hide the module.
-        "tooltip-format": "🖧 {ifname} via {gwaddri}",
-        "tooltip-format-wifi": "   {essid} ({signalStrength}%)",
-        "tooltip-format-ethernet": "  {ifname} ({ipaddr}/{cidr})",
+        "format-wifi": "   {signalStrength}%",
+        "format-ethernet": "E {ipaddr}",
+        "format-disconnected": "off",
+        "tooltip-format": "E {ifname} via {gwaddri}",
+        "tooltip-format-wifi": "W {essid} ({signalStrength}%)",
+        "tooltip-format-ethernet": "E {ifname} ({ipaddr}/{cidr})",
         "tooltip-format-disconnected": "Disconnected",
         "max-length": 50,
         "on-click": "kitty -e nmtui"
@@ -260,36 +223,32 @@
     // Battery
     "battery": {
         "states": {
-            // "good": 95,
             "warning": 30,
             "critical": 15
         },
         "format": "{icon}   {capacity}%",
-        "format-charging": "  {capacity}%",
-        "format-plugged": "  {capacity}%",
+        "format-charging": "  {capacity}%",
+        "format-plugged": "  {capacity}%",
         "format-alt": "{icon}  {time}",
-        // "format-good": "", // An empty format will hide the module
-        // "format-full": "",
-        "format-icons": [" ", " ", " ", " ", " "]
+        "format-icons": [" ", " ", " ", " ", " "]
     },
 
     // Pulseaudio
     "pulseaudio": {
-        // "scroll-step": 1, // %, can be a float
         "format": "{icon} {volume}%",
-        "format-bluetooth": "{volume}% {icon} {format_source}",
-        "format-bluetooth-muted": " {icon} {format_source}",
-        "format-muted": " {format_source}",
-        "format-source": "{volume}% ",
-        "format-source-muted": "",
+        "format-bluetooth": "{volume}% {icon} {format_source}",
+        "format-bluetooth-muted": " {icon} {format_source}",
+        "format-muted": " {format_source}",
+        "format-source": "{volume}% ",
+        "format-source-muted": "",
         "format-icons": {
-            "headphone": "",
-            "hands-free": "",
-            "headset": "",
-            "phone": "",
-            "portable": "",
-            "car": "",
-            "default": ["", " ", " "]
+            "headphone": "",
+            "hands-free": "",
+            "headset": "",
+            "phone": "",
+            "portable": "",
+            "car": "",
+            "default": ["", " ", " "]
         },
         "on-click": "pavucontrol"
     },
@@ -303,22 +262,13 @@
         "format-no-controller": ""
     },
 
-    // Other
-    "user": {
-        "format": "{user}",
-        "interval": 60,
-        "icon": false,
-    },
-
     // Idle Inhibator
     "idle_inhibitor": {
         "format": "{icon}",
         "tooltip": true,
         "format-icons":{
-            "activated": "",
-            "deactivated": ""
-        },
-        "on-click-right": "hyprlock"        
+            "activated": "",
+            "deactivated": ""
+        }
     }
 }
-

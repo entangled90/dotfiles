@@ -12,7 +12,7 @@
     "margin-right": 0,
     "spacing": 0,
     "include": [
-        "~/dotfiles/waybar/modules.json"
+        "$HOME/dotfiles/waybar/modules.json"
     ],
     // Modules Left
     "modules-left": [
@@ -24,13 +24,10 @@
         // "wlr/taskbar",
         // END TASK TOOGLE
         "group/quicklinks",
-        "hyprland/window",
         "custom/starter"
     ],
-    // Modules Center
-    "modules-center": [
-        "hyprland/workspaces"
-    ],
+    // Modules Center (empty - niri workspaces not supported)
+    "modules-center": [],
     // Modules Right    
     "modules-right": [
         "custom/updates",
@@ -38,6 +35,7 @@
         // START NETWORK TOOGLE
         "network",
         // END NETWORK TOOGLE
+        "bluetooth",
         "group/hardware",
         "custom/cliphist",
         // START IDLE TOOGLE
