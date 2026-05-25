@@ -196,3 +196,11 @@ alias docker-compose="docker compose"
 command -v workmux >/dev/null 2>&1 && alias wm='workmux' && eval "$(workmux completions zsh)"
 eval "$(mise activate zsh)"
 
+
+if [ -e "/opt/nvim-linux-x86_64/bin" ]; then
+	export PATH="$PATH:/opt/nvim-linux-x86_64/bin"
+fi 
+
+# opencode
+export PATH=/home/carlo/.opencode/bin:$PATH
+export PATH="${ASDF_DATA_DIR:-$HOME/.asdf}/shims:$PATH"
