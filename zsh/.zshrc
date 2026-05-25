@@ -189,3 +189,5 @@ fi
 # opencode
 export PATH=/home/carlo/.opencode/bin:$PATH
 export PATH="${ASDF_DATA_DIR:-$HOME/.asdf}/shims:$PATH"
+export PATH="$PATH:/usr/local/cuda-13/bin"
+export PATH="$PATH:/home/carlo/workspace/llama.cpp/build/bin"
