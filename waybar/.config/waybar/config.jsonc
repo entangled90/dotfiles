@@ -67,6 +67,8 @@
         "modules": [
         	  "custom/session-wrap",
             "custom/lock",
+            "custom/suspend",
+            "custom/logout",
             "custom/reboot",
             "custom/power"
         ]
@@ -76,6 +78,18 @@
         "on-click": "swaylock -c 000000",
         "tooltip": true,
         "tooltip-format": "Lock screen"
+    },
+    "custom/logout": {
+        "format": "<span color='#FFA500'>󰍃 </span>",
+        "on-click": "niri msg action quit",
+        "tooltip": true,
+        "tooltip-format": "Logout"
+    },
+    "custom/suspend": {
+        "format": "<span color='#A0D0FF'>󰒲 </span>",
+        "on-click": "systemctl suspend",
+        "tooltip": true,
+        "tooltip-format": "Suspend"
     },
     "custom/reboot": {
         "format": "<span color='#FFD700'>  </span>",
