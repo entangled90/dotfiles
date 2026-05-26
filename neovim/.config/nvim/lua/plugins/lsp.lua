@@ -24,6 +24,9 @@ return {
         map("n", "<leader>cr", vim.lsp.buf.rename, { buffer = buf, desc = "Rename" })
         map("n", "<leader>cs", vim.lsp.buf.document_symbol, { buffer = buf, desc = "Document Symbols" })
         map("n", "<leader>cS", vim.lsp.buf.workspace_symbol, { buffer = buf, desc = "Workspace Symbols" })
+        map({ "n", "x" }, "<leader>cf", function()
+          require("conform").format()
+        end, { buffer = buf, desc = "Format" })
 
         -- inlay hints toggle (nvim 0.10+)
         if vim.lsp.inlay_hint then
