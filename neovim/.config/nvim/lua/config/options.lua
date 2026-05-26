@@ -29,4 +29,4 @@ o.wrap = false
 o.undofile = true
 o.clipboard = "unnamedplus"
 
-vim.cmd.colorscheme("habamax")
+-- colorscheme set in plugins/tokyonight.lua
