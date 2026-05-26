@@ -165,3 +165,9 @@ map("n", "<leader><tab>[", "<cmd>tabprevious<cr>", { desc = "Previous Tab" })
 
 -- terminal
 map("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Enter Normal Mode" })
+
+-- git (diffview)
+map("n", "<leader>gd", "<cmd>DiffviewOpen<cr>", { desc = "Diff View" })
+map("n", "<leader>gh", "<cmd>DiffviewFileHistory<cr>", { desc = "File History" })
+map("n", "<leader>gf", "<cmd>DiffviewFocusFiles<cr>", { desc = "Focus Files" })
+map("n", "<leader>gt", "<cmd>DiffviewToggleFiles<cr>", { desc = "Toggle Files" })
