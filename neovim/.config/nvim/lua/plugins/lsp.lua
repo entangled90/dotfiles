@@ -34,9 +34,40 @@ return {
       end,
     })
 
-    local lspconfig = require("lspconfig")
+    vim.lsp.config.basedpyright = {
+      cmd = { "basedpyright-langserver", "--stdio" },
+      filetypes = { "python" },
+      root_markers = {
+        "pyproject.toml", "setup.py", "setup.cfg", "requirements.txt",
+        "Pipfile", "pyrightconfig.json", ".git",
+      },
+      settings = {
+        basedpyright = {
+          analysis = {
+            autoSearchPaths = true,
+            diagnosticMode = "openFilesOnly",
+            useLibraryCodeForTypes = true,
+          },
+        },
+      },
+    }
+    vim.lsp.enable("basedpyright")
 
-    lspconfig.basedpyright.setup({})
-    lspconfig.lua_ls.setup({})
+    vim.lsp.config.lua_ls = {
+      cmd = { "lua-language-server" },
+      filetypes = { "lua" },
+      root_markers = { ".luarc.json", ".luarc.jsonc", ".git" },
+      settings = {
+        Lua = {
+          runtime = { version = "LuaJIT" },
+          diagnostics = { globals = { "vim" } },
+          workspace = {
+            library = vim.api.nvim_get_runtime_file("", true),
+            checkThirdParty = false,
+          },
+        },
+      },
+    }
+    vim.lsp.enable("lua_ls")
   end,
 }
