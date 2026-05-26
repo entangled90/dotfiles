@@ -9,14 +9,27 @@ return {
   build = ":TSUpdate",
   event = { "BufReadPre", "BufNewFile" },
   config = function()
+    -- workaround: Neovim 0.12 get_range crashes on stale nodes
+    -- https://github.com/nvim-treesitter/nvim-treesitter/issues
+    local orig_get_range = vim.treesitter.get_range
+    vim.treesitter.get_range = function(node, ...)
+      if not node then
+        return { 0, 0, 0, 0 }
+      end
+      local ok, result = pcall(orig_get_range, node, ...)
+      if ok then
+        return result
+      end
+      return { 0, 0, 0, 0 }
+    end
+
     -- install missing parsers on startup
-    local ts = require("nvim-treesitter")
-    local installed = ts.get_installed()
+    local installed = require("nvim-treesitter.info").installed_parsers()
     local missing = vim.tbl_filter(function(p)
       return not vim.tbl_contains(installed, p)
     end, languages)
     if #missing > 0 then
-      ts.install(missing)
+      vim.cmd("TSInstallSync " .. table.concat(missing, " "))
     end
 
     -- treesitter-based indentation
