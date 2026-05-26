@@ -34,8 +34,9 @@ return {
       end,
     })
 
-    -- Add servers here, e.g.:
-    -- require("lspconfig").lua_ls.setup({})
-    -- require("lspconfig").rust_analyzer.setup({})
+    local lspconfig = require("lspconfig")
+
+    lspconfig.basedpyright.setup({})
+    lspconfig.lua_ls.setup({})
   end,
 }
