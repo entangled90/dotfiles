@@ -24,6 +24,9 @@ return {
         map("n", "<leader>cr", vim.lsp.buf.rename, { buffer = buf, desc = "Rename" })
         map("n", "<leader>cs", vim.lsp.buf.document_symbol, { buffer = buf, desc = "Document Symbols" })
         map("n", "<leader>cS", vim.lsp.buf.workspace_symbol, { buffer = buf, desc = "Workspace Symbols" })
+        map({ "n", "x" }, "<leader>cf", function()
+          require("conform").format()
+        end, { buffer = buf, desc = "Format" })
 
         -- inlay hints toggle (nvim 0.10+)
         if vim.lsp.inlay_hint then
@@ -34,8 +37,40 @@ return {
       end,
     })
 
-    -- Add servers here, e.g.:
-    -- require("lspconfig").lua_ls.setup({})
-    -- require("lspconfig").rust_analyzer.setup({})
+    vim.lsp.config.basedpyright = {
+      cmd = { "basedpyright-langserver", "--stdio" },
+      filetypes = { "python" },
+      root_markers = {
+        "pyproject.toml", "setup.py", "setup.cfg", "requirements.txt",
+        "Pipfile", "pyrightconfig.json", ".git",
+      },
+      settings = {
+        basedpyright = {
+          analysis = {
+            autoSearchPaths = true,
+            diagnosticMode = "openFilesOnly",
+            useLibraryCodeForTypes = true,
+          },
+        },
+      },
+    }
+    vim.lsp.enable("basedpyright")
+
+    vim.lsp.config.lua_ls = {
+      cmd = { "lua-language-server" },
+      filetypes = { "lua" },
+      root_markers = { ".luarc.json", ".luarc.jsonc", ".git" },
+      settings = {
+        Lua = {
+          runtime = { version = "LuaJIT" },
+          diagnostics = { globals = { "vim" } },
+          workspace = {
+            library = vim.api.nvim_get_runtime_file("", true),
+            checkThirdParty = false,
+          },
+        },
+      },
+    }
+    vim.lsp.enable("lua_ls")
   end,
 }
