@@ -38,7 +38,6 @@ return {
     })
 
     vim.lsp.config.basedpyright = {
-      cmd = { "basedpyright-langserver", "--stdio" },
       filetypes = { "python" },
       root_markers = {
         "pyproject.toml", "setup.py", "setup.cfg", "requirements.txt",
@@ -57,7 +56,6 @@ return {
     vim.lsp.enable("basedpyright")
 
     vim.lsp.config.lua_ls = {
-      cmd = { "lua-language-server" },
       filetypes = { "lua" },
       root_markers = { ".luarc.json", ".luarc.jsonc", ".git" },
       settings = {
@@ -72,5 +70,27 @@ return {
       },
     }
     vim.lsp.enable("lua_ls")
+
+    vim.lsp.config.yamlls = {
+      filetypes = { "yaml" },
+      root_markers = { "Chart.yaml", "kustomization.yaml", ".git" },
+      settings = {
+        yaml = {
+          schemaStore = { enable = true },
+        },
+      },
+    }
+    vim.lsp.enable("yamlls")
+
+    vim.lsp.config.helm_ls = {
+      filetypes = { "helm" },
+      root_markers = { "Chart.yaml" },
+      settings = {
+        ["helm-ls"] = {
+          yamlls = { enabled = false },
+        },
+      },
+    }
+    vim.lsp.enable("helm_ls")
   end,
 }

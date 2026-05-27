@@ -9,7 +9,6 @@ return {
       typescript = { "prettier" },
       json = { "prettier" },
       markdown = { "prettier" },
-      yaml = { "prettier" },
       toml = { "taplo" },
       go = { "gofmt" },
     },
