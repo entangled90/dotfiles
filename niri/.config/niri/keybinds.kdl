@@ -1,0 +1,11 @@
+// keybinds managed by niri-settings. Consider moving existing binds here.
+binds {
+    Ctrl+F10 { spawn-sh "niri msg action screenshot" ; }
+    Mod+Down { focus-workspace-down; }
+    Mod+Up { focus-workspace-up; }
+    Mod+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
+    Mod+Backspace { focus-workspace-previous; }
+    Mod+WheelScrollUp cooldown-ms=150 { focus-workspace-up; }
+    Mod+T { spawn-sh "ghostty" ; }
+    Mod+W { spawn-sh "firefox -p default-release" ; }
+}
