@@ -1,6 +1,6 @@
 return {
   "stevearc/oil.nvim",
-  cmd = { "Oil" },
+  lazy = false,
   keys = {
     { "<leader>o", "<cmd>Oil<cr>", desc = "Oil (File Explorer)" },
   },
