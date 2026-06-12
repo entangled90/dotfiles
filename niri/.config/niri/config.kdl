@@ -322,10 +322,13 @@ window-rule {
     default-column-width {}
 }
 
-// Zoom annotation toolbar — tiny window, must float
+// Zoom annotation toolbar — tiny window, must float, no focus steal
 window-rule {
     match app-id=r#"zoom"# title=r#"(?i)annotate"#
     open-floating true
+    default-column-width { fixed 200; }
+    default-window-height { fixed 200; }
+    open-focused false
 }
 
 // Open the Firefox picture-in-picture player as floating by default.
