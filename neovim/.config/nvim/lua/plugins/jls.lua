@@ -1,0 +1,26 @@
+return {}
+
+-- return {
+--   "idelice/nvim-jls",
+--   opts = {
+--     jls_dir = nil, -- defaults to managed install (~/.local/share/nvim/jls); set to override
+--     settings = {}, -- passed through to the JLS LSP settings payload
+--     root_markers = {
+--       "pom.xml",
+--       "build.gradle",
+--       "build.gradle.kts",
+--       "settings.gradle",
+--       "settings.gradle.kts",
+--     },
+--     inlay_hints = {
+--       enabled = true, -- show parameter name hints at call sites
+--     },
+--     jvm_args = {
+--       "--add-opens=java.base/java.io=ALL-UNNAMED",
+--       "--add-opens=java.base/jdk.internal.misc=ALL-UNNAMED",
+--       "--enable-native-access=ALL-UNNAMED}",
+--     }, -- override JVM args (default: -Xmx2g -Xms512m ...)
+--     cmd_env = {}, -- extra environment variables passed to the JLS process
+--     auto_restart = false,
+--   },
+-- }

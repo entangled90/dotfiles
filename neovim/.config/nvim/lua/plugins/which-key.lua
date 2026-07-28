@@ -10,6 +10,7 @@ return {
       { "<leader><tab>", group = "tabs" },
       { "<leader>b", group = "buffer" },
       { "<leader>c", group = "code" },
+      { "<leader>cf", desc = "Format Buffer" },
       { "<leader>f", group = "file/find" },
       { "<leader>g", group = "git" },
       { "<leader>gd", desc = "Diff View" },

@@ -122,6 +122,57 @@ map("n", "<leader>ut", "<cmd>UnixDateTime<cr>", { desc = "Yank Timestamp -> Date
 map("x", "<leader>ut", function()
   echo_unix_datetime(get_visual_selection())
 end, { desc = "Selection Timestamp -> Datetime" })
+local function spotless_apply()
+  local file = vim.api.nvim_buf_get_name(0)
+  local dir = vim.fs.dirname(file)
+  local git_root = vim.fs.root(file, ".git")
+
+  if not git_root then
+    vim.notify("Not in a git repo", vim.log.levels.WARN)
+    return
+  end
+
+  -- walk up for nearest pom.xml, bounded by git root's parent
+  local pom = vim.fs.find("pom.xml", {
+    upward = true,
+    path = dir,
+    stop = vim.fs.dirname(git_root),
+  })[1]
+
+  if not pom then
+    vim.notify("No pom.xml found up to git root", vim.log.levels.WARN)
+    return
+  end
+
+  local module = vim.fs.dirname(pom)
+  -- module path relative to git root (for -pl)
+  local rel = module:sub(#git_root + 2)
+  local pl = rel == "" and "." or rel
+
+  vim.cmd("write")
+  vim.notify("Running spotless on " .. pl .. "…", vim.log.levels.INFO)
+
+  vim.system(
+    { "mvn", "spotless:apply", "-pl", pl },
+    { cwd = git_root },
+    vim.schedule_wrap(function(res)
+      if res.code == 0 then
+        vim.cmd("checktime")
+        vim.notify("Spotless applied", vim.log.levels.INFO)
+      else
+        vim.notify("Spotless failed:\n" .. (res.stderr or res.stdout or ""), vim.log.levels.ERROR)
+      end
+    end)
+  )
+end
+
+map("n", "<leader>cf", function()
+  if vim.bo.filetype == "java" then
+    spotless_apply()
+  else
+    require("conform").format({ async = true, lsp_fallback = true })
+  end
+end, { desc = "Format Buffer" })
 
 -- lazy
 map("n", "<leader>l", "<cmd>Lazy<cr>", { desc = "Lazy" })
@@ -137,6 +188,7 @@ local function diag_goto(next, severity)
   end
 end
 map("n", "<leader>cd", vim.diagnostic.open_float, { desc = "Line Diagnostics" })
+map("n", "gl", vim.diagnostic.open_float, { desc = "Show Diagnostic" })
 map("n", "]d", diag_goto(true), { desc = "Next Diagnostic" })
 map("n", "[d", diag_goto(false), { desc = "Prev Diagnostic" })
 map("n", "]e", diag_goto(true, "ERROR"), { desc = "Next Error" })
@@ -167,7 +219,63 @@ map("n", "<leader><tab>[", "<cmd>tabprevious<cr>", { desc = "Previous Tab" })
 map("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Enter Normal Mode" })
 
 -- git (diffview)
+local function toggle_diffview()
+  local view = require("diffview.lib").get_current_view()
+  if view then
+    vim.cmd("DiffviewClose")
+  else
+    vim.cmd("DiffviewOpen")
+  end
+end
+
+local function show_modified_files()
+  local handle = io.popen("git diff --name-only 2>/dev/null")
+  if not handle then return end
+  -- "*a" reads the entire output at once (all remaining content)
+  local result = handle:read("*a")
+  handle:close()
+
+  local files = {}
+  -- [^\n]+ matches one or more characters that are NOT newlines (i.e., each line)
+  for file in result:gmatch("[^\n]+") do
+    if file ~= "" then table.insert(files, file) end
+  end
+
+  if #files == 0 then
+    vim.notify("No modified files", vim.log.levels.INFO)
+    return
+  end
+
+  vim.ui.select(files, {
+    prompt = "Modified Files:",
+    format_item = function(item) return item end,
+  }, function(choice)
+    if choice then vim.cmd("edit " .. choice) end
+  end)
+end
+
+map("n", "<leader>gD", toggle_diffview, { desc = "Toggle Diff View" })
 map("n", "<leader>gd", "<cmd>DiffviewOpen<cr>", { desc = "Diff View" })
 map("n", "<leader>gh", "<cmd>DiffviewFileHistory<cr>", { desc = "File History" })
 map("n", "<leader>gf", "<cmd>DiffviewFocusFiles<cr>", { desc = "Focus Files" })
 map("n", "<leader>gt", "<cmd>DiffviewToggleFiles<cr>", { desc = "Toggle Files" })
+map("n", "<leader>gm", show_modified_files, { desc = "Modified Files" })
+
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "markdown",
+  callback = function(args)
+    vim.keymap.set("n", "<leader>t", function()
+      local row = vim.api.nvim_win_get_cursor(0)[1]
+      local line = vim.api.nvim_buf_get_lines(0, row - 1, row, false)[1]
+
+      local updated = line:gsub("%[([ xX])%]", function(state)
+        return state == " " and "[x]" or "[ ]"
+      end, 1)
+
+      vim.api.nvim_buf_set_lines(0, row - 1, row, false, { updated })
+    end, {
+      buffer = args.buf,
+      desc = "Toggle Markdown checkbox",
+    })
+  end,
+})

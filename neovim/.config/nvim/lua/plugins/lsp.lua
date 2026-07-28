@@ -83,11 +83,20 @@ return {
     vim.lsp.enable("yamlls")
 
     vim.lsp.config.helm_ls = {
-      filetypes = { "helm" },
+      cmd = { "helm_ls", "serve" },
+      filetypes = { "helm", "yaml.helm-values" },
       root_markers = { "Chart.yaml" },
       settings = {
         ["helm-ls"] = {
-          yamlls = { enabled = false },
+          yamlls = {
+            enabled = true,
+            path = "yaml-language-server",
+            config = {
+              schemas = { kubernetes = "templates/**" },
+              completion = true,
+              hover = true,
+            },
+          },
         },
       },
     }
