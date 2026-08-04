@@ -3,14 +3,7 @@ local map = vim.keymap.set
 local function get_visual_selection()
   local start_pos = vim.fn.getpos("'<")
   local end_pos = vim.fn.getpos("'>")
-  local lines = vim.api.nvim_buf_get_text(
-    0,
-    start_pos[2] - 1,
-    start_pos[3] - 1,
-    end_pos[2] - 1,
-    end_pos[3],
-    {}
-  )
+  local lines = vim.api.nvim_buf_get_text(0, start_pos[2] - 1, start_pos[3] - 1, end_pos[2] - 1, end_pos[3], {})
 
   return vim.trim(table.concat(lines, "\n"))
 end
@@ -19,10 +12,14 @@ local function parse_unix_timestamp(value)
   local text = vim.trim(value or "")
   local raw = text:match("[-+]?%d+")
 
-  if not raw then return nil, "No unix timestamp found" end
+  if not raw then
+    return nil, "No unix timestamp found"
+  end
 
   local timestamp = tonumber(raw)
-  if not timestamp then return nil, string.format("Invalid unix timestamp: %s", text) end
+  if not timestamp then
+    return nil, string.format("Invalid unix timestamp: %s", text)
+  end
 
   local digits = raw:gsub("^[-+]", "")
   local scale = #digits > 10 and 1000 or 1
@@ -46,7 +43,9 @@ end
 
 vim.api.nvim_create_user_command("UnixDateTime", function(opts)
   local value = opts.args ~= "" and opts.args or vim.fn.getreg("0")
-  if value == "" then value = vim.fn.getreg('"') end
+  if value == "" then
+    value = vim.fn.getreg('"')
+  end
   echo_unix_datetime(value)
 end, {
   nargs = "?",
@@ -95,7 +94,12 @@ map("n", "<leader>bD", "<cmd>bd<cr>", { desc = "Delete Buffer and Window" })
 
 -- search
 map({ "i", "n", "s" }, "<esc>", "<cmd>noh<cr><esc>", { desc = "Escape and Clear hlsearch" })
-map("n", "<leader>ur", "<cmd>nohlsearch<bar>diffupdate<bar>normal! <C-L><cr>", { desc = "Redraw / Clear hlsearch / Diff Update" })
+map(
+  "n",
+  "<leader>ur",
+  "<cmd>nohlsearch<bar>diffupdate<bar>normal! <C-L><cr>",
+  { desc = "Redraw / Clear hlsearch / Diff Update" }
+)
 map("n", "n", "'Nn'[v:searchforward].'zv'", { expr = true, desc = "Next Search Result" })
 map({ "x", "o" }, "n", "'Nn'[v:searchforward]", { expr = true, desc = "Next Search Result" })
 map("n", "N", "'nN'[v:searchforward].'zv'", { expr = true, desc = "Prev Search Result" })
@@ -200,10 +204,18 @@ map("n", "[w", diag_goto(false, "WARN"), { desc = "Prev Warning" })
 map("n", "[q", vim.cmd.cprev, { desc = "Previous Quickfix" })
 map("n", "]q", vim.cmd.cnext, { desc = "Next Quickfix" })
 map("n", "<leader>xq", function()
-  if vim.fn.getqflist({ winid = 0 }).winid ~= 0 then vim.cmd.cclose() else vim.cmd.copen() end
+  if vim.fn.getqflist({ winid = 0 }).winid ~= 0 then
+    vim.cmd.cclose()
+  else
+    vim.cmd.copen()
+  end
 end, { desc = "Quickfix List" })
 map("n", "<leader>xl", function()
-  if vim.fn.getloclist(0, { winid = 0 }).winid ~= 0 then vim.cmd.lclose() else vim.cmd.lopen() end
+  if vim.fn.getloclist(0, { winid = 0 }).winid ~= 0 then
+    vim.cmd.lclose()
+  else
+    vim.cmd.lopen()
+  end
 end, { desc = "Location List" })
 
 -- tabs
@@ -218,27 +230,19 @@ map("n", "<leader><tab>[", "<cmd>tabprevious<cr>", { desc = "Previous Tab" })
 -- terminal
 map("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Enter Normal Mode" })
 
--- git (diffview)
-local function toggle_diffview()
-  local view = require("diffview.lib").get_current_view()
-  if view then
-    vim.cmd("DiffviewClose")
-  else
-    vim.cmd("DiffviewOpen")
-  end
-end
-
 local function show_modified_files()
   local handle = io.popen("git diff --name-only 2>/dev/null")
-  if not handle then return end
-  -- "*a" reads the entire output at once (all remaining content)
+  if not handle then
+    return
+  end
   local result = handle:read("*a")
   handle:close()
 
   local files = {}
-  -- [^\n]+ matches one or more characters that are NOT newlines (i.e., each line)
   for file in result:gmatch("[^\n]+") do
-    if file ~= "" then table.insert(files, file) end
+    if file ~= "" then
+      table.insert(files, file)
+    end
   end
 
   if #files == 0 then
@@ -248,17 +252,16 @@ local function show_modified_files()
 
   vim.ui.select(files, {
     prompt = "Modified Files:",
-    format_item = function(item) return item end,
+    format_item = function(item)
+      return item
+    end,
   }, function(choice)
-    if choice then vim.cmd("edit " .. choice) end
+    if choice then
+      vim.cmd("edit " .. choice)
+    end
   end)
 end
 
-map("n", "<leader>gD", toggle_diffview, { desc = "Toggle Diff View" })
-map("n", "<leader>gd", "<cmd>DiffviewOpen<cr>", { desc = "Diff View" })
-map("n", "<leader>gh", "<cmd>DiffviewFileHistory<cr>", { desc = "File History" })
-map("n", "<leader>gf", "<cmd>DiffviewFocusFiles<cr>", { desc = "Focus Files" })
-map("n", "<leader>gt", "<cmd>DiffviewToggleFiles<cr>", { desc = "Toggle Files" })
 map("n", "<leader>gm", show_modified_files, { desc = "Modified Files" })
 
 vim.api.nvim_create_autocmd("FileType", {

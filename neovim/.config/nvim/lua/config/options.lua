@@ -26,6 +26,12 @@ o.timeoutlen = 300
 o.scrolloff = 8
 o.wrap = false
 
+-- Folding defaults; Tree-sitter supplies the fold levels per buffer.
+o.foldenable = true
+o.foldlevel = 99
+o.foldlevelstart = 99
+o.foldcolumn = "1"
+
 o.undofile = true
 o.clipboard = "unnamedplus"
 

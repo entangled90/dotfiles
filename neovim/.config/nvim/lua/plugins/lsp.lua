@@ -10,9 +10,19 @@ return {
         -- goto
         map("n", "gd", vim.lsp.buf.definition, { buffer = buf, desc = "Go to Definition" })
         map("n", "gD", vim.lsp.buf.declaration, { buffer = buf, desc = "Go to Declaration" })
-        map("n", "gI", vim.lsp.buf.implementation, { buffer = buf, desc = "Go to Implementation" })
+        map("n", "gri", function()
+          require("mini.extra").pickers.lsp(
+            { scope = "implementation" },
+            { source = { show = require("config.picker").show_files } }
+          )
+        end, { buffer = buf, desc = "Go to Implementation" })
         map("n", "gy", vim.lsp.buf.type_definition, { buffer = buf, desc = "Go to Type Definition" })
-        map("n", "gr", vim.lsp.buf.references, { buffer = buf, desc = "References" })
+        map("n", "grr", function()
+          require("mini.extra").pickers.lsp(
+            { scope = "references" },
+            { source = { show = require("config.picker").show_files } }
+          )
+        end, { buffer = buf, desc = "References" })
 
         -- hover / signature
         map("n", "K", vim.lsp.buf.hover, { buffer = buf, desc = "Hover" })
