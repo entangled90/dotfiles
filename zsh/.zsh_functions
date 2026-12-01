@@ -1,0 +1,101 @@
+# Shell functions shared across sessions.
+#
+# Stowed to ~/.zsh_functions and sourced from ~/.zshrc.
+
+# cd_branch — jump to the worktree where a branch is checked out.
+#
+# Works from the repository root and from any of its worktrees, because the
+# worktree list always comes from `git worktree list` (which reports every
+# worktree of the repository, no matter where you are inside it).
+#
+#   cd_branch                 pick a worktree with fzf
+#   cd_branch 8.8             substring match on branch name and worktree path
+#   cd_branch stable/8.8      exact branch name
+#
+# Fails with an error message when the current directory is not a git
+# repository, when nothing matches, or when several match and no picker is
+# available.
+cd_branch() {
+  emulate -L zsh
+  setopt localoptions pipefail no_nomatch
+
+  if [[ $1 == -h || $1 == --help ]]; then
+    print -r -- 'usage: cd_branch [branch-or-path-fragment]'
+    return 0
+  fi
+
+  if (( $# > 1 )); then
+    print -ru2 -- 'cd_branch: expected at most one argument'
+    return 1
+  fi
+
+  if ! git rev-parse --git-dir >/dev/null 2>&1; then
+    print -ru2 -- 'cd_branch: not inside a git repository'
+    return 1
+  fi
+
+  # Entries look like "<branch>\t<path>"; the tab keeps fzf showing the branch
+  # while the path stays available for the jump.
+  local -a entries matches
+  local line wt entry query target choice
+  while IFS= read -r line; do
+    case $line in
+      'worktree '*)
+        wt=${line#worktree }
+        ;;
+      'branch '*)
+        entries+=("${line#branch refs/heads/}"$'\t'"$wt")
+        ;;
+      'detached' | 'bare')
+        entries+=("($line)"$'\t'"$wt")
+        ;;
+    esac
+  done < <(git worktree list --porcelain)
+
+  if (( ${#entries} == 0 )); then
+    print -ru2 -- 'cd_branch: this repository has no worktrees'
+    return 1
+  fi
+
+  query=${1-}
+  if [[ -z $query ]]; then
+    matches=("${entries[@]}")
+  else
+    # An exact branch name wins over substring matches.
+    for entry in "${entries[@]}"; do
+      [[ ${entry%%$'\t'*} == "$query" ]] && matches+=("$entry")
+    done
+
+    if (( ${#matches} == 0 )); then
+      for entry in "${entries[@]}"; do
+        [[ ${(L)entry} == *"${(L)query}"* ]] && matches+=("$entry")
+      done
+    fi
+
+    if (( ${#matches} == 0 )); then
+      print -ru2 -- "cd_branch: no worktree matches '$query'"
+      return 1
+    fi
+  fi
+
+  if (( ${#matches} == 1 )); then
+    target=${matches[1]#*$'\t'}
+  elif (( $+commands[fzf] )) && [[ -t 0 && -t 1 ]]; then
+    choice=$(printf '%s\n' "${matches[@]}" |
+      fzf --delimiter='\t' --with-nth=1 --prompt='cd_branch> ') || return 1
+    target=${choice#*$'\t'}
+  else
+    print -ru2 -- "cd_branch: ${#matches} worktrees match, be more specific:"
+    for entry in "${matches[@]}"; do
+      print -ru2 -- "  ${entry%%$'\t'*}"
+    done
+    return 1
+  fi
+
+  if [[ ! -d $target ]]; then
+    print -ru2 -- "cd_branch: worktree directory is gone: $target"
+    return 1
+  fi
+
+  builtin cd -- "$target"
+}
