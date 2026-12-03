@@ -81,9 +81,12 @@ ZSH_THEME="robbyrussell"
 # Custom plugins may be added to $ZSH_CUSTOM/plugins/
 # Example format: plugins=(rails git textmate ruby lighthouse)
 # Add wisely, as too many plugins slow down shell startup.
-plugins=(git zsh-autosuggestions kubectl kubectx k9s tmux vi-mode)
+plugins=(git zsh-autosuggestions kubectl kubectx k9s tmux vi-mode gradle-completion)
 
 source $ZSH/oh-my-zsh.sh
+
+# Show the last three directories in the prompt instead of only the current one.
+PROMPT="${PROMPT//\%c/%3~}"
 
 # User configuration
 
@@ -177,7 +180,6 @@ export PATH=~/.npm-global/bin:$PATH
 if [ -f "~/.zsh_custom" ]; then
 	source ~/.zsh_custom
 fi
-export PATH="$HOME/.local/bin:$PATH"
 export PATH="$HOME/.npm-global/bin:$PATH"
 export PATH="$HOME/.cargo/bin:$PATH"
 # Krew section
@@ -191,10 +193,15 @@ then
 fi 
 #
 [ -f "$HOME/.kubectl_aliases" ] && source ~/.kubectl_aliases
-export DOCKER_HOST=unix:///run/user/1000/podman/podman.sock
+
+#export DOCKER_HOST=unix:///run/user/1000/podman/podman.sock
 alias docker-compose="docker compose"
 command -v workmux >/dev/null 2>&1 && alias wm='workmux' && eval "$(workmux completions zsh)"
-[ -f "mise" ] &&  eval "$(mise activate zsh)"
+
+
+# mise
+export MISE_OVERRIDE_TOOL_VERSIONS_FILENAMES=none
+eval "$(~/.local/bin/mise activate zsh)"
 
 
 if [ -e "/opt/nvim-linux-x86_64/bin" ]; then
@@ -203,9 +210,33 @@ fi
 
 # opencode
 export PATH=/home/carlo/.opencode/bin:$PATH
-export PATH="${ASDF_DATA_DIR:-$HOME/.asdf}/shims:$PATH"
+
+#export PATH="${ASDF_DATA_DIR:-$HOME/.asdf}/shims:$PATH"
+
 export PATH="$PATH:/usr/local/cuda-13/bin"
 export PATH="$PATH:/home/carlo/workspace/llama.cpp/build/bin"
 
+
+alias claude='systemd-run --user --scope -p MemoryMax=12G claude'
+
+alias cd_mono="cd $HOME/workspace/camunda/monorepo/"
+alias cd_wt="cd $HOME/workspace/camunda/monorepo_worktrees"
+alias pi-dev='firejail --profile="$HOME/.config/firejail/camunda-monorepo.profile" pi'
+source  ~/.c8ctl-zsh-completions.zsh
+
+# Add JBang to environment
+alias j!=jbang
+export PATH="$HOME/.jbang/bin:$PATH"
+
+partition() {
+  echo $(( $1 >> 51 ))
+}
+
+# Gradle worker limits
+alias grw='systemd-run --user --scope -q -p CPUQuota=400% -p MemoryHigh=12G nice -n 10 ./gradlew'
+
+eval "$(atuin init zsh)"
+
 # Custom shell functions (cd_branch, ...)
 [ -f "$HOME/.zsh_functions" ] && source "$HOME/.zsh_functions"
+
