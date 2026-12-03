@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Neovim (ghostty)
+Comment=Open a text file in Neovim inside a Ghostty window
+# The terminal has to be part of Exec: xdg-open reads this line directly and
+# ignores Terminal=true, so plain `nvim %F` is spawned with no tty and never
+# exits (e.g. clicking a .md link in pi leaked nvim + marksman processes).
+Exec=ghostty -e nvim %F
+Terminal=false
+StartupNotify=false
+MimeType=text/plain;text/markdown;text/x-java;text/x-shellscript;application/x-shellscript;text/csv;text/x-log;
+Categories=Utility;TextEditor;
