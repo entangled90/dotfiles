@@ -36,3 +36,5 @@ o.undofile = true
 o.clipboard = "unnamedplus"
 
 -- colorscheme set in plugins/tokyonight.lua
+
+o.scrollbind = true

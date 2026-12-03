@@ -65,10 +65,12 @@ return {
             return
           end
 
-          vim.cmd("leftabove vertical Git blame -- " .. vim.fn.fnameescape(relative))
+          vim.cmd("leftabove vertical Git blame --incremental --date=short --abbrev=7 --no-show-name -- " .. vim.fn.fnameescape(relative))
         end,
         desc = "Git Annotate File",
       },
+      { "<leader>gL", "<cmd>Git log --oneline --decorate --graph --all<cr>", desc = "Git Log" },
+      { "<leader>gS", "<cmd>Git status --short<cr>", desc = "Git Status" },
     },
     config = function(_, opts)
       require("mini.git").setup(opts)
@@ -101,8 +103,9 @@ return {
           source = {
             name = "oldfiles",
             cwd = cwd,
-            items = vim.tbl_map(function(f) return { text = f, filename = f } end,
+            items = vim.tbl_map(function(f) return { path = f, text = f } end,
               vim.tbl_filter(function(f) return f:find(cwd, 1, true) == 1 end, vim.v.oldfiles)),
+            show = require("config.picker").show_files,
           },
         })
       end, desc = "Recent Files" },
