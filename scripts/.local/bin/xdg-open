@@ -1,0 +1,104 @@
+#!/bin/sh
+# xdg-open — normalise targets that xdg-utils cannot open.
+#
+# Why this exists: pi renders local markdown links as OSC 8 hyperlinks with the
+# href verbatim, so clicking `solution-proposal.md#breakdown` makes the terminal
+# hand xdg-open a *relative* path with a markdown anchor glued on. The real
+# xdg-open checks the path literally ("file '...md#breakdown' does not exist"),
+# prints that on a stderr nobody reads and exits, so nothing opens. It also
+# silently does nothing at all for file:// URLs.
+#
+# This wrapper strips ?query/#fragment from local targets, resolves relative
+# paths, decodes file:// URLs and percent-encoding, then delegates to the real
+# xdg-open. Web URLs are passed through untouched so their fragments survive.
+#
+# The anchor is dropped: xdg-open has no way to carry "jump to this heading".
+#
+# XDG_OPEN_DRY_RUN=1 prints the delegated command instead of running it.
+
+set -u
+
+real=/usr/bin/xdg-open
+
+run() {
+  if [ -n "${XDG_OPEN_DRY_RUN:-}" ]; then
+    printf 'xdg-open: %s\n' "$*"
+    exit 0
+  fi
+  exec "$real" "$@"
+}
+
+[ $# -eq 0 ] && run
+
+target=$1
+shift
+
+case $target in
+  # Nothing to normalise: empty, options, or a URL whose fragment is meaningful.
+  '' | -*)
+    run "$target" "$@"
+    ;;
+  http://* | https://* | mailto:* | ftp://* | ftps://* | tel:* | magnet:* | ssh://* | gemini://*)
+    run "$target" "$@"
+    ;;
+  file://*)
+    path=${target#file://}
+    case $path in
+      localhost/*) path=${path#localhost} ;;
+      /*) ;;
+      *) run "$target" "$@" ;; # file://someotherhost/... is not ours
+    esac
+    ;;
+  *://*)
+    run "$target" "$@" # unknown scheme: let xdg-open decide
+    ;;
+  *)
+    path=$target
+    ;;
+esac
+
+# An anchor or query string is not part of a filename.
+path=${path%%#*}
+path=${path%%\?*}
+
+[ -n "$path" ] || run "$target" "$@"
+
+# Percent-decode: markdown hrefs are often encoded (docs/%E8%AF%B4%E6%98%8E.md).
+if command -v python3 >/dev/null 2>&1; then
+  path=$(python3 -c 'import sys, urllib.parse; sys.stdout.write(urllib.parse.unquote(sys.argv[1]))' "$path")
+fi
+
+# Resolve a relative path. A terminal has no idea which project a link came
+# from, so try $PWD, then the caller's cwd, then the cwd of a running pi
+# session (pi renders the link, the terminal delivers the click).
+resolve() {
+  case $1 in
+    /*)
+      printf '%s' "$1"
+      return 0
+      ;;
+  esac
+  if [ -e "$PWD/$1" ]; then
+    printf '%s' "$PWD/$1"
+    return 0
+  fi
+  if [ -n "${PPID:-}" ]; then
+    cwd=$(readlink "/proc/$PPID/cwd" 2>/dev/null) || cwd=
+    if [ -n "$cwd" ] && [ -e "$cwd/$1" ]; then
+      printf '%s' "$cwd/$1"
+      return 0
+    fi
+  fi
+  if command -v pgrep >/dev/null 2>&1; then
+    for pid in $(pgrep -x pi 2>/dev/null); do
+      cwd=$(readlink "/proc/$pid/cwd" 2>/dev/null) || cwd=
+      if [ -n "$cwd" ] && [ -e "$cwd/$1" ]; then
+        printf '%s' "$cwd/$1"
+        return 0
+      fi
+    done
+  fi
+  printf '%s' "$1"
+}
+
+run "$(resolve "$path")" "$@"
