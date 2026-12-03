@@ -6,6 +6,8 @@ binds {
     Mod+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
     Mod+Backspace { focus-workspace-previous; }
     Mod+WheelScrollUp cooldown-ms=150 { focus-workspace-up; }
-    Mod+T { spawn-sh "ghostty" ; }
-    Mod+W { spawn-sh "firefox -p default-release" ; }
+    
+    // defined in config.kdl
+    //Mod+T { spawn-sh "ghostty" ; }
+    Mod+W { spawn-sh "$HOME/.config/niri/default-browser-new-window" ; }
 }

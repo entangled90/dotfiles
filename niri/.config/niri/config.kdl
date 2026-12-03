@@ -324,7 +324,7 @@ window-rule {
 
 // Zoom annotation toolbar — tiny window, must float, no focus steal
 window-rule {
-    match app-id=r#"zoom"# title=r#"(?i)annotate"#
+    match app-id=r#"(?i)^zoom$"# title=r#"(?i)annotate"#
     open-floating true
     default-column-width { fixed 200; }
     default-window-height { fixed 200; }
@@ -375,7 +375,7 @@ binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
 
     // Suggested binds for running programs: terminal, app launcher, screen locker.
-    Mod+T hotkey-overlay-title="Open a Terminal: alacritty" { spawn "alacritty"; }
+    Mod+T hotkey-overlay-title="Open a Terminal: ghostty" { spawn "ghostty"; }
     Mod+D hotkey-overlay-title="Run an Application: fuzzel" { spawn "fuzzel"; }
     Super+Alt+L hotkey-overlay-title="Lock the Screen: swaylock" { spawn "swaylock"; }
 

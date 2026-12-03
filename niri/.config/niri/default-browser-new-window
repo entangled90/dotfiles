@@ -1,0 +1,33 @@
+#!/bin/sh
+
+browser=$(xdg-settings get default-web-browser 2>/dev/null || true)
+
+case "$browser" in
+    firefox*.desktop)
+        exec firefox --new-window about:blank
+        ;;
+    chromium*.desktop)
+        if command -v chromium-browser >/dev/null 2>&1; then
+            exec chromium-browser --new-window about:blank
+        fi
+        exec chromium --new-window about:blank
+        ;;
+    google-chrome*.desktop)
+        exec google-chrome --new-window about:blank
+        ;;
+    brave*.desktop)
+        exec brave-browser --new-window about:blank
+        ;;
+    microsoft-edge*.desktop)
+        exec microsoft-edge --new-window about:blank
+        ;;
+    vivaldi*.desktop)
+        exec vivaldi --new-window about:blank
+        ;;
+    opera*.desktop)
+        exec opera --new-window about:blank
+        ;;
+esac
+
+# xdg-open is the portable fallback, though it may open a tab depending on the browser.
+exec xdg-open about:blank
