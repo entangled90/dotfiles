@@ -194,7 +194,7 @@ fi
 #
 [ -f "$HOME/.kubectl_aliases" ] && source ~/.kubectl_aliases
 
-#export DOCKER_HOST=unix:///run/user/1000/podman/podman.sock
+export DOCKER_HOST=unix:///run/user/1000/podman/podman.sock
 alias docker-compose="docker compose"
 command -v workmux >/dev/null 2>&1 && alias wm='workmux' && eval "$(workmux completions zsh)"
 
@@ -234,8 +234,6 @@ partition() {
 
 # Gradle worker limits
 alias grw='systemd-run --user --scope -q -p CPUQuota=400% -p MemoryHigh=12G nice -n 10 ./gradlew'
-
-eval "$(atuin init zsh)"
 
 # Custom shell functions (cd_branch, ...)
 [ -f "$HOME/.zsh_functions" ] && source "$HOME/.zsh_functions"
