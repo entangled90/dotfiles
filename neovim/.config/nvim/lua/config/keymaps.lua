@@ -126,6 +126,18 @@ map("n", "<leader>ut", "<cmd>UnixDateTime<cr>", { desc = "Yank Timestamp -> Date
 map("x", "<leader>ut", function()
   echo_unix_datetime(get_visual_selection())
 end, { desc = "Selection Timestamp -> Datetime" })
+
+-- convert java property to ENV_VAR following Spring conventions
+local function property_to_envvar(value)
+  local env = vim.trim(value):gsub("%-", ""):gsub("%.", "_"):upper()
+  vim.fn.setreg("+", env)
+  vim.api.nvim_echo({ { env } }, false, {})
+end
+
+map("x", "<leader>ue", function()
+  property_to_envvar(get_visual_selection())
+end, { desc = "Selection Property -> Env Var" })
+
 local function spotless_apply()
   local file = vim.api.nvim_buf_get_name(0)
   local dir = vim.fs.dirname(file)
