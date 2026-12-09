@@ -31,4 +31,10 @@ return {
       },
     },
   },
+  config = function(_, opts)
+    require("codediff").setup(opts)
+    -- The plugin's own single-child chain flattening is non-deterministic (it
+    -- mutates the tree while iterating it), so collapse paths again here.
+    require("config.codediff_explorer").patch()
+  end,
 }
