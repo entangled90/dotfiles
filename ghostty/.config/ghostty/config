@@ -40,6 +40,9 @@ keybind = alt+5=goto_tab:5
 
 keybind = super+r=reload_config
 
+# unbind default ctrl+enter=toggle_fullscreen
+keybind = ctrl+enter=unbind
+
 window-save-state = always
 
 keybind = shift+enter=text:\n
